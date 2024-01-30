@@ -1,4 +1,4 @@
-## Sections
+## Index
 - [Gas optimizations](#gas-optimizations)
 - [Non-critical issues](#non-critical-issues)
 - [Low issues](#low-issues)
