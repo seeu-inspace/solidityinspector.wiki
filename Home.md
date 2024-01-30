@@ -7,12 +7,217 @@
 
 ## Gas optimizations
 
-### Using bools for storage incurs overhead
+### <ins>Using bools for storage incurs overhead</ins>
 
 Use uint256 for true/false to avoid a Gwarmaccess (100 gas), and to avoid Gsset (20000 gas) when changing from ‘false’ to ‘true’, after having been ‘true’ in the past.
 
 **References**
 - [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/58f635312aa21f947cae5f8578638a85aa2519f5/contracts/security/ReentrancyGuard.sol#L23-L27)
+
+
+### <ins>Array length not cached outside of loop</ins>
+
+Caching the length eliminates the additional `DUP<N>` required to store the stack offset and converts each of them to a `DUP<N>` (3 gas).
+
+**References**
+- [[G‑14] `<array>`.length should not be looked up in every loop of a for-loop](https://code4rena.com/reports/2022-12-backed/#g14--arraylength-should-not-be-looked-up-in-every-loop-of-a-for-loop)
+
+
+### <ins>Variables initialized with default value</ins>
+
+Explicitly initialize a variable with its default value wastes gas
+
+**References**
+  - [G001 - Don't Initialize Variables with Default Value](https://github.com/byterocket/c4-common-issues/blob/main/0-Gas-Optimizations.md#g001---dont-initialize-variables-with-default-value)
+  - [Solidity tips and tricks to save gas and reduce bytecode size](https://mudit.blog/solidity-tips-and-tricks-to-save-gas-and-reduce-bytecode-size/)
+
+
+### <ins>Missing implementation Shift Right/Left for division and multiplication</ins>
+
+The `SHR` opcode only utilizes 3 gas, compared to the 5 gas used by the `DIV` opcode. Additionally, shifting is used to get around Solidity's division operation's division-by-0 prohibition.
+
+**References**
+- [G008 - Use Shift Right/Left instead of Division/Multiplication if possible](https://github.com/byterocket/c4-common-issues/blob/main/0-Gas-Optimizations.md#g008---use-shift-rightleft-instead-of-divisionmultiplication-if-possible)
+- [EVM Opcodes](https://www.evm.codes/)
+
+
+### <ins>Unsigned integer comparison with `> 0`</ins>
+
+Comparisons done using `!= 0` are cheaper than `> 0` when dealing with unsigned integer types
+
+**References**
+- [G003 - Use != 0 instead of > 0 for Unsigned Integer Comparison](https://github.com/byterocket/c4-common-issues/blob/main/0-Gas-Optimizations.md#g003---use--0-instead-of--0-for-unsigned-integer-comparison)
+
+
+### <ins>Long revert/require strings</ins>
+
+Strings in `require()` / `revert()` longer than 32 bytes cost extra gas
+
+**References**
+- [require() revert() Strings Longer Than 32 Bytes Cost Extra Gas](https://code4rena.com/reports/2022-12-caviar#g-03-requirerevert-strings-longer-than-32-bytes-cost-extra-gas)
+
+
+### <ins>Postfix increment/decrement used</ins>
+
+The prefix increment / decrease expression returns the updated value after it's incremented while the postfix increment / decrease expression returns the original value.
+
+Be careful when employing this optimization anytime the return value of the expression is utilized later; for instance, `uint a = i++` and `uint a = ++i` produce different values for `a`.
+
+**References**
+- [Why does ++i cost less gas than i++?](https://ethereum.stackexchange.com/questions/133161/why-does-i-cost-less-gas-than-i#answer-133164)
+- [Gas Optimizations for the Rest of Us](https://m1guelpf.blog/d0gBiaUn48Odg8G2rhs3xLIjaL8MfrWReFkjg8TmDoM)
+
+
+### <ins>Variable not constant/immutable</ins>
+
+If a variable doesn't need to change, use `constant` or `immutable`. This will avoid the fees due to a `SLOAD` operation.
+
+**References**
+- [Solidity Gas Optimizations pt.2 - Constants](https://dev.to/javier123454321/solidity-gas-optimizations-pt-2-constants-570d)
+
+
+### <ins>Make function external instead of public</ins>
+
+Version 0.6.9 removed the restriction on public functions accepting calldata arguments. Public functions for Solidity versions 0.6.9 have to transfer the parameters to memory.
+
+Note: valid only for solidity versions `<0.6.9`
+
+**References**
+- [G009 - Make Function external instead of public](https://github.com/byterocket/c4-common-issues/blob/main/0-Gas-Optimizations.md/#g009---make-function-external-instead-of-public)
+- [Public vs External Functions in Solidity | Gustavo (Gus) Guimaraes post](https://gus-tavo-guim.medium.com/public-vs-external-functions-in-solidity-b46bcf0ba3ac)
+- [StackOverflow answer](https://ethereum.stackexchange.com/questions/19380/external-vs-public-best-practices?answertab=active#tab-top)
+
+
+### <ins>Mark payable functions guaranteed to revert when called by normal users</ins>
+
+If a function modifier, like onlyOwner, is applied, the function will revert if a regular user attempts to pay it. Making the function payable will save valid callers money on gas since the compiler won't do checks to see if a payment was made.
+
+The extra opcodes avoided are `CALLVALUE(2)`, `DUP1(3)`, `ISZERO(3)`, `PUSH2(3)`, `JUMPI(10)`, `PUSH1(3)`, `DUP1(3)`, `REVERT(0)`, `JUMPDEST(1)`, `POP(2)` which costs an average of about 21 gas per call to the function, in addition to the extra deployment cost.
+
+**References**
+- [[G‑11]  Functions guaranteed to revert when called by normal users can be marked](https://code4rena.com/reports/2022-12-backed/#g11--functions-guaranteed-to-revert-when-called-by-normal-users-can-be-marked-payable)
+
+
+### <ins>Use assembly to check for `address(0)`</ins>
+
+By checking for `address(0)` using assembly language, you can avoid the use of more gas-expensive operations such as calling a smart contract or reading from storage. This can save 6 gas per instance.
+
+**References**
+- [EVM Codes](https://www.evm.codes/)
+
+
+### <ins>Use "require" instead of "assert" when possible</ins>
+
+If `assert()` returns a false assertion, it compiles to the invalid opcode `0xfe`, which eats up all the gas left and completely undoes the changes. `require()` compiles to `0xfd`, which is the opcode for a `REVERT`, indicating that it will return the remaining gas if it returns a false assertion.
+
+**References**
+- [Assert() vs Require() in Solidity – Key Difference & What to Use](https://codedamn.com/news/solidity/assert-vs-require-in-solidity)
+
+
+### <ins>Usage of uints/ints smaller than 32 bytes (256 bits) incurs overhead</ins>
+
+Gas consumption can be greater if you use items that are less than 32 bytes in size. This is such that the EVM can only handle 32 bytes at once. In order to increase the element's size from 32 bytes to the necessary amount, the EVM must do extra operations if it is lower than that. When necessary, it is advised to utilize a bigger size and then downcast.
+
+**References**
+- [Layout of State Variables in Storage | Solidity docs](https://docs.soliditylang.org/en/v0.8.11/internals/layout_in_storage.html#layout-of-state-variables-in-storage)
+- [GAS OPTIMIZATIONS ISSUES by Gokberk Gulgun](https://hackmd.io/@W1m6lTsFT5WAy9C_lRTX_g/rkr5Laoys)
+
+
+### <ins>Use `selfbalance()` instead of `address(this).balance`</ins>
+
+The `BALANCE` opcode costs 100 GAS minimum, `SELFBALANCE` costs 5 GAS minimum.
+
+**References**
+- [BALANCE | EVM Codes](https://www.evm.codes/#31?fork=merge)
+- [SELFBALANCE | EVM Codes](https://www.evm.codes/#47?fork=merge)
+
+
+### <ins>Usage of constant keccak variables results in extra hashing</ins>
+
+The usage of `constant` for keccak variables results in extra hashing and more gas. You should use `immutable`. This saves about 20 gas.
+
+**References**
+- [Change Constant to Immutable for keccak Variables | Solidity Gas Optimizations Tricks | by Vladislav Yaroshuk | Better Programming](https://betterprogramming.pub/solidity-gas-optimizations-and-tricks-2bcee0f9f1f2#1e4c)
+- [ethereum/solidity#9232 (comment)](https://github.com/ethereum/solidity/issues/9232#issuecomment-646131646)
+- [Inefficient Hash Constants](https://github.com/seen-haus/seen-contracts/issues/29))
+
+
+### <ins>Split `require()` statements that use `&&` to save gas</ins>
+
+It is advised to use two `require` instead of using one `require` with the operator `&&` to save gas.
+
+**References**
+- [[G-04] SPLITTING REQUIRE() STATEMENTS THAT USE && SAVES GAS](https://code4rena.com/reports/2022-12-caviar/#g-04-splitting-require-statements-that-use--saves-gas)
+
+
+### <ins>x += y costs more gas than x = x + y for state variables</ins>
+
+Gas can be saved by substituting the addition operator with plus-equals, same for minus
+
+**References**
+- [`<x> += <y>`  Costs More Gas Than `<x> = <x> + <y>` For State Variables](https://code4rena.com/reports/2022-12-caviar/#g-01-x--y-costs-more-gas-than-x--x--y-for-state-variables)
+- [StateVarPlusEqVsEqPlus.md](https://gist.github.com/IllIllI000/cbbfb267425b898e5be734d4008d4fe8)
+
+
+### <ins>++i/i++ should be unchecked{++i}/unchecked{i++} when it is not possible for them to overflow</ins>
+
+In solidity version 0.8.0 and higher, unchecked saves 30-40 gas per loop
+
+**References**
+- [[G-02] ++I/I++ SHOULD BE UNCHECKED{++I}/UNCHECKED{I++} WHEN IT IS NOT POSSIBLE FOR THEM TO OVERFLOW, AS IS THE CASE WHEN USED IN FOR- AND WHILE-LOOPS](https://code4rena.com/reports/2022-12-caviar/#g-02-ii-should-be-uncheckediuncheckedi-when-it-is-not-possible-for-them-to-overflow-as-is-the-case-when-used-in-for--and-while-loops)
+
+
+### <ins>Superfluos event fields</ins>
+
+In the event information, `block.number` and `block.timestamp` are already added by default.
+
+**References**
+- [[G-08] SUPERFLUOUS EVENT FIELDS](https://code4rena.com/reports/2022-12-caviar/#g-08-superfluous-event-fields)
+
+
+### <ins>Use if(x) or if(!x) instead of if (x == bool)</ins>
+
+Avoid comparing boolean expressions to boolean literals. This will reduce complexity and gas.
+
+**References**
+- [Don't compare boolean expressions to boolean literals | AuditBase](https://detectors.auditbase.com/boolean-literal-gas-optimization)
+
+
+### <ins>When possible, use non-strict comparison >= and/or =< instead of > <</ins>
+
+Non-strict inequalities are cheaper than strict ones due to some supplementary checks (`ISZERO`, 3 gas). It will save 15–20 gas.
+
+**References**
+- [Solidity Gas Optimizations Tricks](https://betterprogramming.pub/solidity-gas-optimizations-and-tricks-2bcee0f9f1f2)
+
+
+### <ins>If possible, use private rather than public for constants</ins>
+
+If necessary, the values can be obtained from the verified contract source code; alternatively, if there are many values, a single getter function that returns a tuple containing the values of all currently-public constants can be used. An example: [FraxlendPair.sol#L156-L178](https://github.com/code-423n4/2022-08-frax/blob/90f55a9ce4e25bceed3a74290b854341d8de6afa/src/contracts/FraxlendPair.sol#L156-L178).
+
+The compiler doesn't have to write non-payable getter functions for deployment calldata, store the value's bytes somewhere other than where it will be used, or add another entry to the method ID table, which saves 3406-3606 gas in deployment gas.
+
+**References**
+- [[G‑16]  Using private rather than public for constants, saves gas](https://code4rena.com/reports/2022-12-backed/#g16--using-private-rather-than-public-for-constants-saves-gas)
+
+
+### <ins>Use a more recent version of Solidity to save gas</ins>
+
+Use a version of Solidity at least `0.8.10` to:
+- have external calls skip contract existence checks if the external call has a return value (from v `0.8.10`);
+- get custom errors, which are cheaper at deployment than `revert()`/`require()` strings (from v `0.8.4`);
+- get better struct packing and cheaper multiple storage reads (from v `0.8.3`);
+- get simple compiler automatic inlining (from v `0.8.2`).
+
+**References**
+- [[G-06] Use a more recent version of Solidity](https://code4rena.com/reports/2022-12-backed/#g06--use-a-more-recent-version-of-solidity)
+
+
+
+
+
+
+
 
 ## Non-critical issues
 
