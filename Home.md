@@ -214,12 +214,74 @@ Use a version of Solidity at least `0.8.10` to:
 
 
 
-
-
-
-
-
 ## Non-critical issues
+
+
+### <ins>require()/revert() statements should have descriptive reason strings</ins>
+
+To increase overall code clarity and aid in debugging whenever a need is not met, think about adding precise, informative error messages to all `require` and `revert` statements.
+
+**References**
+- [Error handling: Assert, Require, Revert and Exceptions](https://docs.soliditylang.org/en/v0.8.17/control-structures.html#error-handling-assert-require-revert-and-exceptions)
+- [Missing error messages in require statements | Opyn Bull Strategy Contracts Audit](https://blog.openzeppelin.com/opyn-bull-strategy-contracts-audit/#missing-error-messages-in-require-statements)
+
+
+### <ins>Unnamed return parameters</ins>
+
+To increase explicitness and readability, take into account introducing and utilizing named return parameters.
+
+**References**
+- [Unnamed return parameters | Opyn Bull Strategy Contracts Audit](https://blog.openzeppelin.com/opyn-bull-strategy-contracts-audit/#unnamed-return-parameters)
+
+
+### <ins>Use of abi.encodePacked instead of bytes.concat() for Solidity version >= 0.8.4</ins>
+
+From the Solidity version `0.8.4` it was added the possibility to use `bytes.concat` with variable number of `bytes` and `bytesNN` arguments. With a more evocative name, it functions as a restricted `abi.encodePacked`.
+
+**References**
+- [Solidity 0.8.4 Release Announcement](https://blog.soliditylang.org/2021/04/21/solidity-0.8.4-release-announcement/)
+- [Remove abi.encodePacked #11593](https://github.com/ethereum/solidity/issues/11593)
+
+
+### <ins>For modern and more readable code; update import usages</ins>
+
+A less obvious way that solidity code is clearer is the struct Point. Prior to now, we imported it via global import, but we didn't use it. The Point struct contaminated the source code with an extra object that was not needed and that we were not utilizing.
+
+To be sure to only import what you need, use specific imports using curly brackets.
+
+**References**
+- [[N-03] FOR MODERN AND MORE READABLE CODE; UPDATE IMPORT USAGES | PoolTogether contest](https://code4rena.com/reports/2022-12-pooltogether#n-03-for-modern-and-more-readable-code-update-import-usages)
+
+
+### <ins>Code base comments with TODOs</ins>
+
+Before deploying the system, the following instances of TODO comments in the codebase should be noted in the project's problems backlog and eliminated.
+
+Having clearly stated TODO notes throughout development will facilitate monitoring and resolving them. Without that knowledge, these remarks could become outdated and crucial details for the system's security might be lost by the time it is put into production.
+
+Consider keeping track of all TODO comments in the backlog of issues and connecting each inline TODO to the related item. Before deploying to a production environment, all TODOs must be completed.
+
+**References**
+- [TODO comments in the code base | zkSync Layer 1 Audit](https://blog.openzeppelin.com/zksync-layer-1-audit/#todo-comments-in-the-code-base)
+
+
+### <ins>SPDX-License-Identifier missing</ins>
+
+Missing license agreements (SPDX-License-Identifier) may result in lawsuits and improper forms of use of code.
+
+**References**
+- [Missing license identifier | UMA DVM 2.0 Audit](https://blog.openzeppelin.com/uma-dvm-2-0-audit/#missing-license-identifier)
+
+
+### <ins>File is missing pragma</ins>
+
+Without a pragma statement, the smart contract may encounter compatibility issues with future compiler versions, leading to unpredictable behavior.
+
+**References**
+- [[N‑08] File is missing version pragma | ENS Contest Code4rena](https://code4rena.com/reports/2022-07-ens#n08-file-is-missing-version-pragma)
+
+
+
 
 ## Low issues
 
