@@ -282,8 +282,164 @@ Without a pragma statement, the smart contract may encounter compatibility issue
 
 
 
-
 ## Low issues
+
+
+### <ins>Consider commenting why the body of the function is empty</ins>
+
+The functions shown have an empty body. Consider commenting why for a clearer reading of the code.
+
+**References**
+- [[N-12] Empty blocks should be removed or Emit something](https://code4rena.com/reports/2022-11-non-fungible/#n-12-empty-blocks-should-be-removed-or-emit-something)
+
+
+### <ins>Compiler version Pragma is non-specific</ins>
+
+For non-library contracts, floating pragmas may be a security risk for application implementations, since a known vulnerable compiler version may accidentally be selected or security tools might fallback to an older compiler version ending up checking a different EVM compilation that is ultimately deployed on the blockchain.
+
+**References**
+
+- [L003 - Unspecific Compiler Version Pragma](https://github.com/byterocket/c4-common-issues/blob/main/2-Low-Risk.md#l003---unspecific-compiler-version-pragma)
+- [Version Pragma | Solidity documents](https://docs.soliditylang.org/en/latest/layout-of-source-files.html#version-pragma)
+- [4.6 Unspecific compiler version pragma | Consensys Audit of 1inch Liquidity Protocol](https://consensys.net/diligence/audits/2020/12/1inch-liquidity-protocol/#unspecific-compiler-version-pragma)
+
+
+### <ins>Unsafe ERC20 Operations</ins>
+
+ERC20 operations might not be secure due to multiple implementations and vulnerabilities in the standard. It is advised to use OpenZeppelin's SafeERC20 or, at least, wrap each operation in a `require` statement.
+
+**References**
+
+- [L001 - Unsafe ERC20 Operation(s)](https://github.com/byterocket/c4-common-issues/blob/main/2-Low-Risk.md#l001---unsafe-erc20-operations)
+- [ERC20 OpenZeppelin documentation, contracts/IERC20.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/IERC20.sol#L43)
+
+
+### <ins>Deprecated OpenZeppelin library functions</ins>
+
+The contracts use deprecated OpenZeppelin Library functions. It is recommend that you avoid using these features
+
+**References**
+
+- [openzeppelin-contracts/issues/1064](https://github.com/OpenZeppelin/openzeppelin-contracts/issues/1064)
+- [[L-1] Do not use deprecated library functions](https://gist.github.com/Picodes/ab2df52379e4b4993709be1b91aab651#l-1-do-not-use-deprecated-library-functions)
+
+
+### <ins>Avoid using abi.encodePacked() with dynamic types when passing the result to a hash function</ins>
+
+Instead of using `abi.encodePacked()` use `abi.encode()`. It will pad items to 32 bytes, which will prevent [hash collisions](https://docs.soliditylang.org/en/v0.8.13/abi-spec.html#non-standard-packed-mode).
+
+It is possible to cast to `bytes()` or `bytes32()` in place of `abi.encodePacked()` when there is just one parameter, see "[how to compare strings in solidity?](https://ethereum.stackexchange.com/questions/30912/how-to-compare-strings-in-solidity#answer-82739)". `bytes.concat()` should be used if all parameters are strings or bytes.
+
+**References**
+
+- [[L-1] abi.encodePacked() should not be used with dynamic types when passing the result to a hash function such as keccak256()](https://gist.github.com/GalloDaSballo/39b929e8bd48704b9d35b448aaa29480#l-1--abiencodepacked-should-not-be-used-with-dynamic-types-when-passing-the-result-to-a-hash-function-such-as-keccak256)
+
+
+### <ins>Use safeTransferOwnership instead of the transferOwnership method</ins>
+
+transferOwnership function is used to change ownership. It is reccomended to use a 2 structure transferOwnership which is safer, such as safeTransferOwnership.
+
+**References**
+
+- [[L-02] Use safeTransferOwnership instead of transferOwnership function | Caviar contest](https://code4rena.com/reports/2022-12-caviar/#l-02-use-safetransferownership-instead-of-transferownership-function)
+
+
+### <ins>Use `_safeMint` instead of `_mint`</ins>
+
+In favor of `_safeMint()`, which guarantees that the receiver is either an EOA or implements IERC721Receiver, `_mint()` is deprecated.
+
+**References**
+- [OpenZeppelin warning ERC721.sol#L271](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/d4d8d2ed9798cc3383912a23b5e8d5cb602f7d4b/contracts/token/ERC721/ERC721.sol#L271)
+- [solmate _safeMint](https://github.com/transmissions11/solmate/blob/4eaf6b68202e36f67cab379768ac6be304c8ebde/src/tokens/ERC721.sol#L180)
+- [OpenZeppelin _safeMint](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/d4d8d2ed9798cc3383912a23b5e8d5cb602f7d4b/contracts/token/ERC721/ERC721.sol#L238-L250)
+
+
+### <ins>Draft OpenZeppelin dependencies</ins>
+
+OpenZeppelin draft contracts may not have undergone sufficient security auditing or are subject to change as a result of upcoming development.
+
+**References**
+- [[L-02] Draft OpenZeppelin Dependencies | prePO contest](https://code4rena.com/reports/2022-12-prepo/#l-02-draft-openzeppelin-dependencies)
+
+
+### <ins>Timestamp dependency</ins>
+
+The timestamp of a block is provided by the miner who mined the block. As a result, the timestamp is not guaranteed to be accurate or to be the same across different nodes in the network. In particular, an attacker can potentially mine a block with a timestamp that is favorable to them, known as "selective packing".
+
+For example, an attacker could mine a block with a timestamp that is slightly in the future, allowing them to bypass a time-based restriction in a smart contract that relies on `block.timestamp`. This could potentially allow the attacker to execute a malicious action that would otherwise be blocked by the restriction.
+
+It is reccomended to, instead, use an alternative timestamp source, such as an oracle, that is not susceptible to manipulation by a miner.
+
+**References**
+- [Timestamp dependence | Solidity Best Practices for Smart Contract Security](https://consensys.net/blog/developers/solidity-best-practices-for-smart-contract-security/)
+- [What Is Timestamp Dependence?](https://halborn.com/what-is-timestamp-dependence/)
+
+
+### <ins>Usage of calls inside of loop</ins>
+
+A denial-of-service attack might result from calls made inside a loop.
+
+**References**
+
+- [Calls inside a loop | Slither](https://github.com/crytic/slither/wiki/Detector-Documentation#calls-inside-a-loop)
+
+
+### <ins>Outdated Compiler Version</ins>
+
+Using an older compiler version might be risky, especially if the version in question has faults and problems that have been made public.
+
+**References**
+
+- [SWC-102](https://swcregistry.io/docs/SWC-102)
+- [Etherscan Solidity Bug Info](https://etherscan.io/solcbuginfo)
+
+
+### <ins>Use Ownable2StepUpgradeable instead of OwnableUpgradeable contract</ins>
+
+It is recommended to use [Ownable2StepUpgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/blob/master/contracts/access/Ownable2StepUpgradeable.sol) instead of OwnableUpgradeable contract.
+
+**References**
+
+- [[L-04] USE OWNABLE2STEPUPGRADEABLE INSTEAD OF OWNABLEUPGRADEABLE CONTRACT](https://code4rena.com/reports/2022-11-redactedcartel/#l-04-use-ownable2stepupgradeable-instead-of-ownableupgradeable-contract)
+
+
+### <ins>ecrecover() does not check for address(0)</ins>
+
+In the contract it was found the use of `ecrecover()` without implementing proper checks for `address(0)`.
+
+When a signature is incorrect, ecrecover may occasionally provide a random address rather than 0.
+
+It is reccomended to add another check for address(0), here's an example:
+```Solidity
+require(signer != address(0), "ECDSA: invalid signature");
+```
+
+It is also reccomended to implement the OpenZeppelin soludion [ECDSA.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/ECDSA.sol)
+
+**References**
+
+- [What is ecrecover in Solidity?](https://soliditydeveloper.com/ecrecover)
+
+
+### <ins>Use require instead of assert</ins>
+
+It is reccomended to use `require` instead of `assert` since the latest, when false, uses up all the remaining gas and reverts all the changes made.
+
+**References**
+
+- [Require vs Assert in Solidity](https://dev.to/tawseef/require-vs-assert-in-solidity-5e9d)
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Medium severity issues
 
