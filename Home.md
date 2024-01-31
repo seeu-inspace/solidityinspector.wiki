@@ -193,7 +193,7 @@ Non-strict inequalities are cheaper than strict ones due to some supplementary c
 
 ### <ins>If possible, use private rather than public for constants</ins>
 
-If necessary, the values can be obtained from the verified contract source code; alternatively, if there are many values, a single getter function that returns a tuple containing the values of all currently-public constants can be used. An example: [FraxlendPair.sol#L156-L178](https://github.com/code-423n4/2022-08-frax/blob/90f55a9ce4e25bceed3a74290b854341d8de6afa/src/contracts/FraxlendPair.sol#L156-L178).
+If necessary, the values can be obtained from the verified contract source code; alternatively, if there are many values, a single getter function that returns a tuple containing the values of all currently-public constants can be used.
 
 The compiler doesn't have to write non-payable getter functions for deployment calldata, store the value's bytes somewhere other than where it will be used, or add another entry to the method ID table, which saves 3406-3606 gas in deployment gas.
 
@@ -298,7 +298,6 @@ The functions shown have an empty body. Consider commenting why for a clearer re
 For non-library contracts, floating pragmas may be a security risk for application implementations, since a known vulnerable compiler version may accidentally be selected or security tools might fallback to an older compiler version ending up checking a different EVM compilation that is ultimately deployed on the blockchain.
 
 **References**
-
 - [L003 - Unspecific Compiler Version Pragma](https://github.com/byterocket/c4-common-issues/blob/main/2-Low-Risk.md#l003---unspecific-compiler-version-pragma)
 - [Version Pragma | Solidity documents](https://docs.soliditylang.org/en/latest/layout-of-source-files.html#version-pragma)
 - [4.6 Unspecific compiler version pragma | Consensys Audit of 1inch Liquidity Protocol](https://consensys.net/diligence/audits/2020/12/1inch-liquidity-protocol/#unspecific-compiler-version-pragma)
@@ -309,7 +308,6 @@ For non-library contracts, floating pragmas may be a security risk for applicati
 ERC20 operations might not be secure due to multiple implementations and vulnerabilities in the standard. It is advised to use OpenZeppelin's SafeERC20 or, at least, wrap each operation in a `require` statement.
 
 **References**
-
 - [L001 - Unsafe ERC20 Operation(s)](https://github.com/byterocket/c4-common-issues/blob/main/2-Low-Risk.md#l001---unsafe-erc20-operations)
 - [ERC20 OpenZeppelin documentation, contracts/IERC20.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/IERC20.sol#L43)
 
@@ -380,7 +378,6 @@ It is reccomended to, instead, use an alternative timestamp source, such as an o
 A denial-of-service attack might result from calls made inside a loop.
 
 **References**
-
 - [Calls inside a loop | Slither](https://github.com/crytic/slither/wiki/Detector-Documentation#calls-inside-a-loop)
 
 
@@ -389,7 +386,6 @@ A denial-of-service attack might result from calls made inside a loop.
 Using an older compiler version might be risky, especially if the version in question has faults and problems that have been made public.
 
 **References**
-
 - [SWC-102](https://swcregistry.io/docs/SWC-102)
 - [Etherscan Solidity Bug Info](https://etherscan.io/solcbuginfo)
 
@@ -399,7 +395,6 @@ Using an older compiler version might be risky, especially if the version in que
 It is recommended to use [Ownable2StepUpgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/blob/master/contracts/access/Ownable2StepUpgradeable.sol) instead of OwnableUpgradeable contract.
 
 **References**
-
 - [[L-04] USE OWNABLE2STEPUPGRADEABLE INSTEAD OF OWNABLEUPGRADEABLE CONTRACT](https://code4rena.com/reports/2022-11-redactedcartel/#l-04-use-ownable2stepupgradeable-instead-of-ownableupgradeable-contract)
 
 
@@ -417,7 +412,6 @@ require(signer != address(0), "ECDSA: invalid signature");
 It is also reccomended to implement the OpenZeppelin soludion [ECDSA.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/ECDSA.sol)
 
 **References**
-
 - [What is ecrecover in Solidity?](https://soliditydeveloper.com/ecrecover)
 
 
@@ -426,21 +420,62 @@ It is also reccomended to implement the OpenZeppelin soludion [ECDSA.sol](https:
 It is reccomended to use `require` instead of `assert` since the latest, when false, uses up all the remaining gas and reverts all the changes made.
 
 **References**
-
 - [Require vs Assert in Solidity](https://dev.to/tawseef/require-vs-assert-in-solidity-5e9d)
-
-
-
-
-
-
-
-
-
-
 
 
 
 ## Medium severity issues
 
+
+### <ins>Centralization risk: contracts have a single point of control</ins>
+
+Centralization risks are weaknesses that malevolent project creators as well as hostile outside attackers can take advantage of. They may be used in several forms of attacks, including rug pulls and infinite minting vulnerabilities.
+
+When contracts have a single point of control, contract owners need to be trusted to prevent fraudulent upgrades and money draining since they have privileged access to carry out administrative chores.
+
+**Recommendation**
+Some solutions include:
+- implementing timelocks
+- multi signature custody
+
+**References**
+- [What is Centralization Risk?](https://certik.medium.com/what-is-centralization-risk-41cf848f5a74)
+
+
+### <ins>NFT can be frozen in the contract</ins>
+
+The NFT can be frozen in the contract if `msg.sender` is an address for a contract that does not support ERC721.
+
+This means that users could lose their NFT.
+
+**Recommendation**
+
+It is reccomended to use `_safeMint` instead of `_mint`.
+
+**References**
+- [EIP-721](https://eips.ethereum.org/EIPS/eip-721)
+- [ERC721.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC721/ERC721.sol#L274-L285)
+
+
+
 ## High severity issues
+
+### <ins>ERC165Checker may revert instead of returning false</ins>
+
+In `package.json` it was found the outdated version `<4.7.1` of @openzeppelin/contracts then imported by multiple contracts, particularly from `contract.sol`. This raises an issue when checking if a contract implements an interface and support of ERC165 since it may revert instead of returning false.
+
+`ERC165Checker.supportsInterface` is intended to always return a boolean and not to revert. However, if a target contract fails to implement EIP-165 as intended, especially if it produces a value other than 0 or 1, `ERC165Checker.supportsInterface` might revert due to the fact that Solidity 0.8's `abi.decode` reverts if the bytes raw data overflow the target type.
+
+The problem in the contract is that `contract.sol` uses `ERC165Checker` to check for support for an interface but then doesn't handle the lack of it by reverting.
+
+**Recommendation**
+
+It is highly suggested to update `@openzeppelin/contracts` to the [most recent version, `4.8.1`](https://www.npmjs.com/package/@openzeppelin/contracts), or at least to the version `4.7.1` since the issue highlighted is patched from this version.
+
+References
+- [ERC165Checker may revert instead of returning false](https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-qh9x-gcfh-pcrw)
+- [CVE-2022-31170](https://nvd.nist.gov/vuln/detail/CVE-2022-31170)
+
+Consider also that `@openzeppelin/contracts`'s version contains other high severity vulnerabilities. See more here:
+- [@openzeppelin/contracts vulnerabilities | Snyk](https://security.snyk.io/package/npm/@openzeppelin%2Fcontracts)
+- [OpenZeppelin/openzeppelin-contracts/security/advisories](https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories)
