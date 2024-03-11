@@ -9,7 +9,7 @@
 
 ### <ins>Using bools for storage incurs overhead</ins>
 
-Use uint256 for true/false to avoid a Gwarmaccess (100 gas), and to avoid Gsset (20000 gas) when changing from ‘false’ to ‘true’, after having been ‘true’ in the past.
+Use uint256 for true/false to avoid a Gwarmaccess (100 gas), and to avoid Gsset (20000 gas) when changing from ‘false’ to ‘true’, after having been ‘true’ in the past. This can save 17100 gas per instance.
 
 **References**
 - [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/58f635312aa21f947cae5f8578638a85aa2519f5/contracts/security/ReentrancyGuard.sol#L23-L27)
@@ -17,7 +17,7 @@ Use uint256 for true/false to avoid a Gwarmaccess (100 gas), and to avoid Gsset 
 
 ### <ins>Array length not cached outside of loop</ins>
 
-Caching the length eliminates the additional `DUP<N>` required to store the stack offset and converts each of them to a `DUP<N>` (3 gas).
+Caching the length eliminates the additional `DUP<N>` required to store the stack offset and converts each of them to a `DUP<N>`. Gas saved: 3 per instance.
 
 **References**
 - [[G‑14] `<array>`.length should not be looked up in every loop of a for-loop](https://code4rena.com/reports/2022-12-backed/#g14--arraylength-should-not-be-looked-up-in-every-loop-of-a-for-loop)
@@ -25,7 +25,7 @@ Caching the length eliminates the additional `DUP<N>` required to store the sta
 
 ### <ins>Variables initialized with default value</ins>
 
-Explicitly initialize a variable with its default value wastes gas
+Explicitly initialize a variable with its default value wastes gas.
 
 **References**
   - [G001 - Don't Initialize Variables with Default Value](https://github.com/byterocket/c4-common-issues/blob/main/0-Gas-Optimizations.md#g001---dont-initialize-variables-with-default-value)
@@ -144,7 +144,7 @@ The usage of `constant` for keccak variables results in extra hashing and more g
 
 ### <ins>Split `require()` statements that use `&&` to save gas</ins>
 
-It is advised to use two `require` instead of using one `require` with the operator `&&` to save gas.
+It is advised to use two `require` instead of using one `require` with the operator `&&` to save gas. This can save 8 gas per instance.
 
 **References**
 - [[G-04] SPLITTING REQUIRE() STATEMENTS THAT USE && SAVES GAS](https://code4rena.com/reports/2022-12-caviar/#g-04-splitting-require-statements-that-use--saves-gas)
@@ -152,7 +152,7 @@ It is advised to use two `require` instead of using one `require` with the opera
 
 ### <ins>x += y costs more gas than x = x + y for state variables</ins>
 
-Gas can be saved by substituting the addition operator with plus-equals, same for minus
+Gas can be saved by substituting the addition operator with plus-equals, same for minus. This can save 113 gas per instance.
 
 **References**
 - [`<x> += <y>`  Costs More Gas Than `<x> = <x> + <y>` For State Variables](https://code4rena.com/reports/2022-12-caviar/#g-01-x--y-costs-more-gas-than-x--x--y-for-state-variables)
