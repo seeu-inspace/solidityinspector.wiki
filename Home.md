@@ -152,7 +152,7 @@ It is advised to use two `require` instead of using one `require` with the opera
 
 ### <ins>x += y costs more gas than x = x + y for state variables</ins>
 
-Gas can be saved by substituting the addition operator with plus-equals, same for minus. This can save 113 gas per instance.
+Gas can be saved by substituting the addition operator with plus-equals, same for minus. This can save 10 gas per instance.
 
 **References**
 - [`<x> += <y>`  Costs More Gas Than `<x> = <x> + <y>` For State Variables](https://code4rena.com/reports/2022-12-caviar/#g-01-x--y-costs-more-gas-than-x--x--y-for-state-variables)
@@ -245,8 +245,6 @@ From the Solidity version `0.8.4` it was added the possibility to use `bytes.con
 
 ### <ins>For modern and more readable code; update import usages</ins>
 
-A less obvious way that solidity code is clearer is the struct Point. Prior to now, we imported it via global import, but we didn't use it. The Point struct contaminated the source code with an extra object that was not needed and that we were not utilizing.
-
 To be sure to only import what you need, use specific imports using curly brackets.
 
 **References**
@@ -254,10 +252,6 @@ To be sure to only import what you need, use specific imports using curly brack
 
 
 ### <ins>Code base comments with TODOs</ins>
-
-Before deploying the system, the following instances of TODO comments in the codebase should be noted in the project's problems backlog and eliminated.
-
-Having clearly stated TODO notes throughout development will facilitate monitoring and resolving them. Without that knowledge, these remarks could become outdated and crucial details for the system's security might be lost by the time it is put into production.
 
 Consider keeping track of all TODO comments in the backlog of issues and connecting each inline TODO to the related item. Before deploying to a production environment, all TODOs must be completed.
 
@@ -281,16 +275,15 @@ Without a pragma statement, the smart contract may encounter compatibility issue
 - [[N‑08] File is missing version pragma | ENS Contest Code4rena](https://code4rena.com/reports/2022-07-ens#n08-file-is-missing-version-pragma)
 
 
-
-## Low issues
-
-
 ### <ins>Consider commenting why the body of the function is empty</ins>
 
 The functions shown have an empty body. Consider commenting why for a clearer reading of the code.
 
 **References**
 - [[N-12] Empty blocks should be removed or Emit something](https://code4rena.com/reports/2022-11-non-fungible/#n-12-empty-blocks-should-be-removed-or-emit-something)
+
+
+## Low issues
 
 
 ### <ins>Compiler version Pragma is non-specific</ins>
