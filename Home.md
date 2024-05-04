@@ -385,6 +385,11 @@ The NFT can be frozen in the contract if `msg.sender` is an address for a contra
 [As per Solmate's SafeTransferLib.sol](https://github.com/transmissions11/solmate/blob/main/src/utils/SafeTransferLib.sol#L9), the contract does not verify the existence of the token contract, delegating this responability to the caller. This creates the possiblity for a honeypot attack. An example is the [Qubit Finance hack in January 2022](https://www.halborn.com/blog/post/explained-the-qubit-hack-january-2022). Consider using [OpenZeppelin's SafeERC20](https://docs.openzeppelin.com/contracts/2.x/api/token/erc20#SafeERC20) instead.
 
 
+### <ins>Nested loops could lead to Denial of Service</ins>
+
+Nested loops in Solidity can lead to an exponential increase in gas consumption. This can cause transactions to fail causing a Denial of Service which can compromise the reliability and scalability of the protocol.
+
+
 ## High severity issues
 
 ### <ins>Use of `delegatecall` inside of a loop</ins>
