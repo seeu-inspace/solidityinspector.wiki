@@ -357,6 +357,9 @@ It is reccomended to use `require` instead of `assert` since the latest, when fa
 
 Solidity compiler version 0.8.20 introduces a bytecode optimization that utilizes PUSH0 opcodes for gas efficiency. However, this may cause deployment issues on EVM implementations, such as certain L2 chains, that do not support PUSH0. It's crucial to consider the target deployment chain's compatibility and select the appropriate Solidity version or adjust the compiler settings to ensure seamless contract deployment.
 
+### <ins>Declared and not used errors in the contract</ins>
+
+Some errors are declared in the contract but are never used. It is advisable to examine them to ascertain whether they need to be used or possibly comment or delete them.
 
 ## Medium severity issues
 
@@ -410,3 +413,7 @@ Implementing an outdated version of `@openzeppelin/contracts`, specifically prio
 ### <ins>Outdated version of openzeppelin-contracts-upgradeable</ins>
 
 Implementing an outdated version of `@openzeppelin/contracts-upgradeable`, specifically prior to version 4.9.5, introduces multiple high severity issues into the protocol's smart contracts, posing significant security risks. Immediate updating is crucial to mitigate vulnerabilities and uphold the integrity and trustworthiness of the protocol's operations. [Check openzeppelin-contracts public reported and fixed security issues](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable/security).
+
+### <ins>Use of `msg.value` inside of a loop</ins>
+
+Using `msg.value` inside a loop can be problematic as the same value will be reused and this can lead to breaking protocol logic depending on the scenario.
