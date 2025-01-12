@@ -397,6 +397,10 @@ Nested loops in Solidity can lead to an exponential increase in gas consumption.
 
 The `ECDSA.recover` function [returns `address(0)`](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v2.5.1/contracts/cryptography/ECDSA.sol#L28) if the signature provided is invalid and this can result in unintended behavior. Consider check the output and reverting if it is `address(0)`
 
+### <ins>The result of the `transfer` or `transferFrom` function is not checked</ins>
+
+Implementations of ERC20 are not always consistent. On failure, some `transfer` and `transferFrom` implementations might return `false` rather than reverting. To prevent these errors, it is advisable to encapsulate such calls in `require()` instructions.
+
 
 ## High severity issues
 
