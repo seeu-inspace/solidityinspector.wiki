@@ -401,6 +401,10 @@ The `ECDSA.recover` function [returns `address(0)`](https://github.com/OpenZeppe
 
 Implementations of ERC20 are not always consistent. On failure, some `transfer` and `transferFrom` implementations might return `false` rather than reverting. To prevent these errors, it is advisable to encapsulate such calls in `require()` instructions.
 
+### <ins>Use of `block.number` could lead to different results across EVM chains</ins>
+
+Using `block.number` in Solidity can cause issues on Layer 2 networks like Optimism and Arbitrum due to differences in how block numbers are interpreted. On Optimism, `block.number` reflects the L2 block number, while on Arbitrum, it represents the L1 block number. These discrepancies can lead to logic errors in contracts relying on `block.number` for time-sensitive operations or calculations, making it unsuitable for cross-chain deployments.
+
 
 ## High severity issues
 
