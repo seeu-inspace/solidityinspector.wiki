@@ -337,7 +337,7 @@ It is recommended to use [Ownable2StepUpgradeable](https://github.com/OpenZeppel
 
 ### <ins>`ecrecover()` does not check for `address(0)`</ins>
 
-In the contract it was found the use of `ecrecover()` without implementing proper checks for `address(0)`. When a signature is incorrect, ecrecover may occasionally provide a random address rather than 0. It is also reccomended to implement the OpenZeppelin soludion [ECDSA.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/ECDSA.sol). 
+In the contract it was found the use of `ecrecover()` without implementing proper checks for `address(0)`. When a signature is incorrect, ecrecover may occasionally provide a random address rather than 0. It is also reccomended to implement the OpenZeppelin solution [ECDSA.sol](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/ECDSA.sol). 
 
 **Reference**: 
 - [What is ecrecover in Solidity?](https://soliditydeveloper.com/ecrecover)
@@ -391,6 +391,11 @@ The NFT can be frozen in the contract if `msg.sender` is an address for a contra
 ### <ins>Nested loops could lead to Denial of Service</ins>
 
 Nested loops in Solidity can lead to an exponential increase in gas consumption. This can cause transactions to fail causing a Denial of Service which can compromise the reliability and scalability of the protocol.
+
+
+### <ins>The output of the `ECDSA.recover` function is not checked</ins>
+
+The `ECDSA.recover` function [returns `address(0)`](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v2.5.1/contracts/cryptography/ECDSA.sol#L28) if the signature provided is invalid and this can result in unintended behavior. Consider check the output and reverting if it is `address(0)`
 
 
 ## High severity issues
