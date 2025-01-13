@@ -405,6 +405,14 @@ Implementations of ERC20 are not always consistent. On failure, some `transfer` 
 
 Using `block.number` in Solidity can cause issues on Layer 2 networks like Optimism and Arbitrum due to differences in how block numbers are interpreted. On Optimism, `block.number` reflects the L2 block number, while on Arbitrum, it represents the L1 block number. These discrepancies can lead to logic errors in contracts relying on `block.number` for time-sensitive operations or calculations, making it unsuitable for cross-chain deployments.
 
+### <ins>Stale Oracle Data Validation Missing in Contract Logic</ins>
+
+The contract fetches price or data values from Oracles (e.g., Chainlink) without validating the freshness of the returned data. Oracles typically provide a timestamp (`latestTimestamp`) along with the price or data value, which indicates when the data was last updated. If the Oracles are down, unresponsive, or delayed, outdated data may be fetched and used in contract operations, potentially leading to incorrect calculations or vulnerabilities. It is advised to implement a check to ensure that the data is recent and within an acceptable staleness threshold (e.g., 1 hour).
+
+References:
+- [Cyfrin CodeHawks | Ignite](https://codehawks.cyfrin.io/c/2025-01-benqi) (previous report)
+
+
 
 ## High severity issues
 
