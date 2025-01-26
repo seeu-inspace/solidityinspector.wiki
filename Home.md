@@ -411,6 +411,7 @@ The contract fetches price or data values from Oracles (e.g., Chainlink) without
 
 References:
 - [Cyfrin CodeHawks | Ignite](https://codehawks.cyfrin.io/c/2025-01-benqi) (previous report)
+- [Chainlink's latestRoundData return stale or incorrect result](https://github.com/sherlock-audit/2023-05-ironbank-judging/blob/main//001-M/344.md)
 
 
 
