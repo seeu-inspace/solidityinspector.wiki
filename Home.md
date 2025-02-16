@@ -87,9 +87,6 @@ By checking for `address(0)` using assembly language, you can avoid the use of m
 **Reference**: 
 - [Solidity Assembly: Checking if an Address is 0 (Efficiently)](https://medium.com/@kalexotsu/solidity-assembly-checking-if-an-address-is-0-efficiently-d2bfe071331)
 
-
-## Non-Critical issues
-
 ### <ins>Use `require` instead of `assert` when possible</ins>
 
 If `assert()` returns a false assertion, it compiles to the invalid opcode `0xfe`, which eats up all the gas left and completely undoes the changes. `require()` compiles to `0xfd`, which is the opcode for a `REVERT`, indicating that it will return the remaining gas if it returns a false assertion. 
@@ -178,6 +175,9 @@ Use a version of Solidity at least `0.8.10` to have external calls skip contract
 
 **Reference**: 
 - [[G-06] Use a more recent version of Solidity](https://code4rena.com/reports/2022-12-backed/#g06--use-a-more-recent-version-of-solidity)
+
+
+## Non-Critical issues
 
 ### <ins>`require()`/`revert()` statements should have descriptive reason strings</ins>
 
