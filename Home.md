@@ -2,8 +2,8 @@
 - [Gas optimizations](#gas-optimizations)
 - [Non-Critical issues](#non-critical-issues)
 - [Low issues](#low-issues)
-- [Medium severity issues](#medium-severity-issues)
-- [High severity issues](#high-severity-issues)
+- [Medium issues](#medium-issues)
+- [High issues](#high-issues)
 
 
 ## Gas optimizations
